@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Règle de sécurité : l’app ne charge rien et n’envoie rien hors de son propre dossier. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Mes Notes</title>
+  <meta name="description" content="Un carnet de notes qui reste sur ton iPhone.">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mes Notes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- Pictogrammes dessinés pour l’app -->
+<svg class="reserve" aria-hidden="true">
+  <symbol id="i-dossier" viewBox="0 0 24 24"><path d="M7 3.5h10.2A1.8 1.8 0 0 1 19 5.3v13.4a1.8 1.8 0 0 1-1.8 1.8H7a1.8 1.8 0 0 1-1.8-1.8V5.3A1.8 1.8 0 0 1 7 3.5z"/><path d="M8.9 3.5v17M12.2 8h3.6"/></symbol>
+  <symbol id="i-nouveau-dossier" viewBox="0 0 24 24"><path d="M19 10.5V5.3a1.8 1.8 0 0 0-1.8-1.8H7a1.8 1.8 0 0 0-1.8 1.8v13.4A1.8 1.8 0 0 0 7 20.5h5.2M8.9 3.5v17M17.6 14.4v6.2M14.5 17.5h6.2"/></symbol>
+  <symbol id="i-deplacer" viewBox="0 0 24 24"><path d="M19 8.6V5.3a1.8 1.8 0 0 0-1.8-1.8H7a1.8 1.8 0 0 0-1.8 1.8v13.4A1.8 1.8 0 0 0 7 20.5h10.2a1.8 1.8 0 0 0 1.8-1.8v-1.3M8.9 3.5v17M12.2 13h8.6M18 10.1l2.9 2.9-2.9 2.9"/></symbol>
+  <symbol id="i-toutes" viewBox="0 0 24 24"><path d="M9 3.5h6.6L20 7.9v7.3a1.8 1.8 0 0 1-1.8 1.8H9a1.8 1.8 0 0 1-1.8-1.8V5.3A1.8 1.8 0 0 1 9 3.5z"/><path d="M15.3 3.7v4.4h4.5M4 7.6v11a1.9 1.9 0 0 0 1.9 1.9h9.3"/></symbol>
+  <symbol id="i-corbeille" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9.4 7V5.3c0-.8.6-1.4 1.4-1.4h2.4c.8 0 1.4.6 1.4 1.4V7M6.6 7.3l.8 11.3c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6l.8-11.3"/></symbol>
+  <symbol id="i-ecrire" viewBox="0 0 24 24"><path d="m4.4 19.6 1-4.3L16.3 4.5a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.7 18.6z"/><path d="m14.4 6.4 3.2 3.2M13 19.6h7"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.4" cy="12" r="1.6"/></g></symbol>
+  <symbol id="i-ruban" viewBox="0 0 24 24"><path d="M7 3.8h10v16.4l-5-3.9-5 3.9z"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><rect x="3.6" y="4.4" width="6.2" height="6.2" rx="1.8"/><path d="m5.3 7.6 1.1 1.1 1.9-2.2M13.2 7.5h7.2"/><rect x="3.6" y="13.6" width="6.2" height="6.2" rx="1.8"/><path d="M13.2 16.7h7.2"/></symbol>
+  <symbol id="i-choisir" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8 12.3 2.8 2.8L16 9.4"/></symbol>
+  <symbol id="i-annuler" viewBox="0 0 24 24"><path d="M8.2 5 4.2 9l4 4"/><path d="M4.6 9h9.2a5.5 5.5 0 0 1 0 11H9.4"/></symbol>
+  <symbol id="i-retablir" viewBox="0 0 24 24"><path d="m15.8 5 4 4-4 4"/><path d="M19.4 9h-9.2a5.5 5.5 0 0 0 0 11h4.4"/></symbol>
+  <symbol id="i-avancer" viewBox="0 0 24 24"><path d="M4 5h16M11.5 9.7H20M11.5 14.3H20M4 19h16M4 9.3l3.2 2.7L4 14.7"/></symbol>
+  <symbol id="i-reculer" viewBox="0 0 24 24"><path d="M4 5h16M11.5 9.7H20M11.5 14.3H20M4 19h16M7.2 9.3 4 12l3.2 2.7"/></symbol>
+  <symbol id="i-puces" viewBox="0 0 24 24"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17.5" r="1.4"/></g></symbol>
+  <symbol id="i-tirets" viewBox="0 0 24 24"><path d="M10 6.5h10M10 12h10M10 17.5h10M3.8 6.5h2.6M3.8 12h2.6M3.8 17.5h2.6"/></symbol>
+  <symbol id="i-numeros" viewBox="0 0 24 24"><path d="M11 7h9M11 17h9M4.2 5.4l1.5-1v5.4M4 15.3c.2-.9.9-1.4 1.7-1.3 1 .1 1.5 1.1.9 1.9L4 19.7h3"/></symbol>
+  <symbol id="i-citation" viewBox="0 0 24 24"><path d="M5 5v14M9.5 8H20M9.5 12H20M9.5 16H16"/></symbol>
+  <symbol id="i-haut" viewBox="0 0 24 24"><path d="M12 19V5.4M6.3 11.1 12 5.3l5.7 5.8"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 24 24"><path d="M12 5v13.6M6.3 12.9l5.7 5.8 5.7-5.8"/></symbol>
+  <symbol id="i-partager" viewBox="0 0 24 24"><path d="M13.6 5.2 20.4 11l-6.8 5.8v-3.5c-4.6-.1-7.6 1.3-9.9 4.6.6-5.4 3.9-8.8 9.9-9.2z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.8 4.6 4.6L19.2 7"/></symbol>
+  <symbol id="i-fermer" viewBox="0 0 24 24"><path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/></symbol>
+  <symbol id="i-renommer" viewBox="0 0 24 24"><path d="M3.8 17.5 8.6 6.5l4.8 11M5.4 14h6.4M18 5v14M16.2 5h3.6M16.2 19h3.6"/></symbol>
+  <symbol id="i-exporter" viewBox="0 0 24 24"><path d="M12 15.4V4.2M7.6 8.5 12 4.1l4.4 4.4M4.5 14.5v3.7A1.8 1.8 0 0 0 6.3 20h11.4a1.8 1.8 0 0 0 1.8-1.8v-3.7"/></symbol>
+  <symbol id="i-importer" viewBox="0 0 24 24"><path d="M12 4v11.3M7.6 11l4.4 4.4 4.4-4.4M4.5 14.5v3.7A1.8 1.8 0 0 0 6.3 20h11.4a1.8 1.8 0 0 0 1.8-1.8v-3.7"/></symbol>
+  <symbol id="i-recuperer" viewBox="0 0 24 24"><path d="M4.6 4.8v4.7h4.7"/><path d="M5 9.4a7.6 7.6 0 1 1-.6 4.4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.3 5.8 6.2 6.2-6.2 6.2"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M14.6 5.3 7.9 12l6.7 6.7"/></symbol>
+  <symbol id="i-modif" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.4V12l3.1 2.2"/></symbol>
+  <symbol id="i-creation" viewBox="0 0 24 24"><path d="M12 4.2v15.6M4.2 12h15.6M6.9 6.9l10.2 10.2M17.1 6.9 6.9 17.1"/></symbol>
+  <symbol id="i-inverser" viewBox="0 0 24 24"><path d="M8 19V5.4M4.8 8.6 8 5.4l3.2 3.2M16 5v13.6M12.8 15.4l3.2 3.2 3.2-3.2"/></symbol>
+  <symbol id="i-groupes" viewBox="0 0 24 24"><path d="M6.3 5.5h11.4a1.8 1.8 0 0 1 1.8 1.8v10.9a1.8 1.8 0 0 1-1.8 1.8H6.3a1.8 1.8 0 0 1-1.8-1.8V7.3a1.8 1.8 0 0 1 1.8-1.8zM4.5 9.6h15M8.4 3.8v3.1M15.6 3.8v3.1M8 13h8M8 16.4h4.6"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- Les dossiers -->
+  <section class="ecran actif" id="e-dossiers" aria-label="Dossiers">
+    <header class="barre">
+      <span class="barre-titre" aria-hidden="true">Mes Notes</span>
+      <span class="espace"></span>
+      <button class="bt" id="b-modifier">Modifier</button>
+      <button class="bt carre" id="b-app" aria-label="Options de l’app"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></button>
+    </header>
+    <div class="defile">
+      <h1 class="grand">Mes Notes</h1>
+      <button class="chercher" data-chercher><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg><span>Rechercher</span></button>
+      <aside class="conseil" id="conseil" hidden>
+        <strong>Installe l’app avant d’écrire</strong>
+        <p>Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Les notes écrites dans cet onglet ne suivraient pas dans l’app installée.</p>
+      </aside>
+      <ul class="sommaire" id="sommaire"></ul>
+    </div>
+    <div class="dock">
+      <button class="tampon clair" id="b-nouveau-dossier" aria-label="Nouveau dossier"><svg class="ico" aria-hidden="true"><use href="#i-nouveau-dossier"/></svg></button>
+      <p class="compte" id="resume"></p>
+      <button class="tampon" data-nouvelle aria-label="Nouvelle note"><svg class="ico" aria-hidden="true"><use href="#i-ecrire"/></svg></button>
+    </div>
+  </section>
+
+  <!-- Les notes d’un dossier -->
+  <section class="ecran" id="e-liste" aria-label="Notes du dossier" inert>
+    <header class="barre">
+      <button class="bt retour" data-retour><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg><span>Dossiers</span></button>
+      <span class="barre-titre" aria-hidden="true"></span>
+      <span class="espace"></span>
+      <button class="bt" id="b-tout" hidden>Tout choisir</button>
+      <button class="bt fort" id="b-fin-choix" hidden>OK</button>
+      <button class="bt carre" id="b-liste" aria-label="Options du dossier"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></button>
+    </header>
+    <div class="defile">
+      <h1 class="grand" id="titre-liste"></h1>
+      <p class="sous" id="sous-liste"></p>
+      <button class="chercher" id="chercher-liste" data-chercher><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg><span>Rechercher</span></button>
+      <ul class="notes" id="liste"></ul>
+      <div class="rien" id="rien" hidden><strong></strong><p></p></div>
+    </div>
+    <div class="dock" id="dock-liste">
+      <button class="tampon" data-nouvelle aria-label="Nouvelle note"><svg class="ico" aria-hidden="true"><use href="#i-ecrire"/></svg></button>
+    </div>
+    <div class="dock" id="dock-choix" hidden>
+      <button class="pilule action" id="b-choix-gauche"></button>
+      <button class="pilule action danger" id="b-choix-droite"></button>
+    </div>
+    <div class="dock" id="dock-corbeille" hidden>
+      <button class="pilule action danger" id="b-vider"><svg class="ico" aria-hidden="true"><use href="#i-corbeille"/></svg><span>Tout effacer</span></button>
+    </div>
+  </section>
+
+  <!-- La recherche -->
+  <section class="ecran fondu" id="e-recherche" aria-label="Recherche" inert>
+    <header class="barre">
+      <label class="champ"><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher dans les notes" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
+      <button class="bt" data-retour>Annuler</button>
+    </header>
+    <div class="portee" id="portee" hidden>
+      <button data-portee="ici"></button>
+      <button data-portee="partout">Partout</button>
+    </div>
+    <div class="defile">
+      <p class="sous" id="bilan" role="status"></p>
+      <ul class="notes" id="resultats"></ul>
+    </div>
+  </section>
+
+  <!-- Une note -->
+  <section class="ecran" id="e-note" aria-label="Note" inert>
+    <header class="barre" id="barre-note">
+      <button class="bt retour" data-retour><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg><span id="retour-note"></span></button>
+      <span class="espace"></span>
+      <button class="bt carre" id="b-annuler" data-cmd="annuler" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-annuler"/></svg></button>
+      <button class="bt carre" id="b-retablir" data-cmd="retablir" aria-label="Rétablir"><svg class="ico" aria-hidden="true"><use href="#i-retablir"/></svg></button>
+      <button class="bt carre" id="b-partager" aria-label="Partager la note"><svg class="ico" aria-hidden="true"><use href="#i-partager"/></svg></button>
+      <button class="bt carre" id="b-note" aria-label="Options de la note"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></button>
+    </header>
+    <header class="barre" id="trouver" hidden>
+      <label class="champ"><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg><input id="t-q" type="search" placeholder="Dans la note" aria-label="Rechercher dans la note" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><span id="t-n" role="status"></span></label>
+      <button class="bt carre" id="t-haut" aria-label="Résultat précédent"><svg class="ico" aria-hidden="true"><use href="#i-haut"/></svg></button>
+      <button class="bt carre" id="t-bas" aria-label="Résultat suivant"><svg class="ico" aria-hidden="true"><use href="#i-bas"/></svg></button>
+      <button class="bt" id="t-fin">OK</button>
+    </header>
+    <div class="defile" id="zone-note">
+      <button class="datation" id="datation"></button>
+      <div id="editeur" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Contenu de la note" spellcheck="true" autocapitalize="sentences"></div>
+    </div>
+    <div class="dock" id="dock-note">
+      <div class="palette" id="palette" hidden>
+        <div class="styles">
+          <button data-type="title" class="s-title">Titre</button>
+          <button data-type="h2" class="s-h2">En-tête</button>
+          <button data-type="h3" class="s-h3">Sous-titre</button>
+          <button data-type="">Corps</button>
+          <button data-type="mono" class="s-mono">Machine</button>
+        </div>
+        <div class="grille">
+          <button data-style="bold" aria-label="Gras"><b>B</b></button>
+          <button data-style="italic" aria-label="Italique"><i>I</i></button>
+          <button data-style="underline" aria-label="Souligné"><u>U</u></button>
+          <button data-style="strikeThrough" aria-label="Barré"><s>S</s></button>
+          <button data-type="quote" aria-label="Citation"><svg class="ico" aria-hidden="true"><use href="#i-citation"/></svg></button>
+        </div>
+        <div class="grille">
+          <button data-type="ul" aria-label="Liste à puces"><svg class="ico" aria-hidden="true"><use href="#i-puces"/></svg></button>
+          <button data-type="dash" aria-label="Liste à tirets"><svg class="ico" aria-hidden="true"><use href="#i-tirets"/></svg></button>
+          <button data-type="ol" aria-label="Liste numérotée"><svg class="ico" aria-hidden="true"><use href="#i-numeros"/></svg></button>
+          <button data-cmd="haut" aria-label="Monter la ligne"><svg class="ico" aria-hidden="true"><use href="#i-haut"/></svg></button>
+          <button data-cmd="bas" aria-label="Descendre la ligne"><svg class="ico" aria-hidden="true"><use href="#i-bas"/></svg></button>
+        </div>
+      </div>
+      <div class="pilule outils" role="toolbar" aria-label="Mise en forme">
+        <button data-type="check" aria-label="Cases à cocher"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg></button>
+        <button data-cmd="palette" aria-label="Styles de texte" aria-expanded="false"><span class="aa">Aa</span></button>
+        <button data-cmd="reculer" aria-label="Diminuer le retrait"><svg class="ico" aria-hidden="true"><use href="#i-reculer"/></svg></button>
+        <button data-cmd="avancer" aria-label="Augmenter le retrait"><svg class="ico" aria-hidden="true"><use href="#i-avancer"/></svg></button>      </div>
+      <button class="tampon" id="b-tampon" aria-label="Nouvelle note">
+        <svg class="ico crayon" aria-hidden="true"><use href="#i-ecrire"/></svg>
+        <svg class="ico fini" aria-hidden="true"><use href="#i-ok"/></svg>
+      </button>
+    </div>
+    <div class="dock" id="dock-jetee" hidden>
+      <button class="pilule action" id="b-recuperer"><svg class="ico" aria-hidden="true"><use href="#i-recuperer"/></svg><span>Récupérer</span></button>
+      <button class="pilule action danger" id="b-effacer"><svg class="ico" aria-hidden="true"><use href="#i-corbeille"/></svg><span>Effacer</span></button>
+    </div>
+  </section>
+
+  <div id="voile"></div>
+  <div id="feuille" class="panneau" role="dialog" aria-modal="true" tabindex="-1" inert></div>
+  <div id="dialogue" class="panneau" role="dialog" aria-modal="true" tabindex="-1" inert></div>
+  <div id="toast" role="status"></div>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+</div>
+
+<noscript>Mes Notes a besoin de JavaScript pour fonctionner.</noscript>
+</body>
+</html>

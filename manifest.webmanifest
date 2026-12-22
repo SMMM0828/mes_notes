@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Mes Notes",
+  "short_name": "Mes Notes",
+  "description": "Un carnet de notes qui reste sur ton iPhone.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
